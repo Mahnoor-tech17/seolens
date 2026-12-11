@@ -1,0 +1,92 @@
+generator client {
+  provider                = "prisma-client"
+  output                  = "../src/generated/prisma"
+  runtime                 = "nodejs"
+  moduleFormat            = "esm"
+  generatedFileExtension  = "ts"
+  importFileExtension     = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum AuditStatus {
+  QUEUED
+  CRAWLING
+  ANALYZING
+  GENERATING_REPORT
+  COMPLETED
+  FAILED
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(user)
+  isBlocked    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  websites     Website[]
+  activityLogs ActivityLog[]
+}
+
+model Website {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  name      String
+  url       String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  audits    Audit[]
+}
+
+model Audit {
+  id             Int         @id @default(autoincrement())
+  websiteId      Int
+  status         AuditStatus @default(QUEUED)
+  progress       Int         @default(0)
+  overallScore   Int?
+  categoryScores Json?
+  pagesScanned   Int         @default(0)
+  startedAt      DateTime    @default(now())
+  finishedAt     DateTime?
+  error          String?
+  website        Website     @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  issues         Issue[]
+}
+
+model Issue {
+  id             Int      @id @default(autoincrement())
+  auditId        Int
+  category       String
+  severity       Severity
+  title          String
+  description    String
+  evidence       String?
+  affectedUrls   Json?
+  recommendation String?
+  audit          Audit    @relation(fields: [auditId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
