@@ -1,12 +1,11 @@
 import { auditModel } from '../models/audit.js';
 import { crawlSite } from './crawler.js';
-import { analyzeSeo } from './analyzers/seo.js';
-import { analyzeSecurity } from './analyzers/security.js';
+import { analyzeAll } from './analysis.js';
 import { calculateScores } from './scoring.js';
 
 const MAX_PAGES = Number(process.env.AUDIT_MAX_PAGES) || 25;
-// Jaise jaise nayi categories ke analyzers banenge, unke naam yahan add honge
-const ANALYZED_CATEGORIES = ['seo', 'security'];
+
+const STAGE_PROGRESS = { static: 62, lighthouse: 70, mobile: 82 };
 
 export async function runAudit(auditId) {
   const audit = await auditModel.findWithWebsite(auditId);
@@ -29,21 +28,37 @@ export async function runAudit(auditId) {
 
     await auditModel.update(auditId, {
       status: 'ANALYZING',
-      progress: 65,
+      progress: 60,
       pagesScanned: crawl.pages.length,
     });
 
-    const issues = [...analyzeSeo(crawl), ...(await analyzeSecurity(crawl))];
+    const analysis = await analyzeAll(crawl, {
+      onStage: (stage) =>
+        auditModel.update(auditId, { status: 'ANALYZING', progress: STAGE_PROGRESS[stage] }),
+    });
 
     // AI explanations Phase 5 mein yahan judengi
-    await auditModel.update(auditId, { status: 'GENERATING_REPORT', progress: 85 });
+    await auditModel.update(auditId, { status: 'GENERATING_REPORT', progress: 90 });
 
-    const { categoryScores, overallScore } = calculateScores(issues, ANALYZED_CATEGORIES);
+    const { categoryScores, overallScore } = calculateScores(analysis.issues, analysis.categories);
+    const metrics = {
+      ...analysis.metrics,
+      crawl: {
+        pages: crawl.pages.length,
+        robotsFound: crawl.robots.found,
+        sitemapFound: crawl.sitemap.found,
+        sitemapUrls: crawl.sitemap.urls.length,
+        skippedByRobots: crawl.skippedByRobots,
+        truncated: crawl.truncated,
+      },
+    };
+
     await auditModel.saveResults(auditId, {
-      issues,
+      issues: analysis.issues,
       categoryScores,
       overallScore,
       pagesScanned: crawl.pages.length,
+      metrics,
     });
 
     await auditModel.update(auditId, {

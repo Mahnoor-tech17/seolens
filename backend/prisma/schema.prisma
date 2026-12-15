@@ -61,6 +61,7 @@ model Audit {
   progress       Int         @default(0)
   overallScore   Int?
   categoryScores Json?
+  metrics        Json?
   pagesScanned   Int         @default(0)
   startedAt      DateTime    @default(now())
   finishedAt     DateTime?
