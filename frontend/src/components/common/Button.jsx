@@ -16,6 +16,7 @@ const sizes = {
   lg: 'h-12 px-6 text-base',
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function buttonClass({ variant = 'primary', size = 'md', className = '' } = {}) {
   return [base, variants[variant], sizes[size], className].join(' ');
 }

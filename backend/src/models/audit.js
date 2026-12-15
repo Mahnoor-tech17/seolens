@@ -87,7 +87,7 @@ export const auditModel = {
     return { audits, total };
   },
 
-  saveResults(id, { issues, categoryScores, overallScore, pagesScanned, metrics }) {
+  saveResults(id, { issues, categoryScores, overallScore, pagesScanned, metrics, suggestions }) {
     return prisma.$transaction([
       prisma.issue.deleteMany({ where: { auditId: id } }),
       prisma.issue.createMany({
@@ -100,11 +100,12 @@ export const auditModel = {
           evidence: i.evidence,
           affectedUrls: i.affectedUrls,
           recommendation: i.recommendation,
+          aiExplanation: i.aiExplanation ?? null,
         })),
       }),
       prisma.audit.update({
         where: { id },
-        data: { categoryScores, overallScore, pagesScanned, metrics },
+        data: { categoryScores, overallScore, pagesScanned, metrics, suggestions: suggestions ?? undefined },
       }),
     ]);
   },

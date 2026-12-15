@@ -2,6 +2,7 @@ import { auditModel } from '../models/audit.js';
 import { crawlSite } from './crawler.js';
 import { analyzeAll } from './analysis.js';
 import { calculateScores } from './scoring.js';
+import { addAiToIssues, aiModel, isAiEnabled } from './ai.js';
 
 const MAX_PAGES = Number(process.env.AUDIT_MAX_PAGES) || 25;
 
@@ -37,12 +38,30 @@ export async function runAudit(auditId) {
         auditModel.update(auditId, { status: 'ANALYZING', progress: STAGE_PROGRESS[stage] }),
     });
 
-    // AI explanations Phase 5 mein yahan judengi
     await auditModel.update(auditId, { status: 'GENERATING_REPORT', progress: 90 });
+
+    // AI sirf explain karta hai. Fail ho jaye to audit phir bhi COMPLETED hota hai.
+    let suggestions = null;
+    let ai = { status: 'disabled' };
+    if (isAiEnabled()) {
+      try {
+        const out = await addAiToIssues({
+          url: audit.website.url,
+          crawl,
+          issues: analysis.issues,
+        });
+        suggestions = out.suggestions;
+        ai = { status: 'done', model: aiModel(), explained: out.explained, total: out.total };
+      } catch (err) {
+        console.error(`[audit ${auditId}] AI nakam:`, err.message);
+        ai = { status: 'failed' };
+      }
+    }
 
     const { categoryScores, overallScore } = calculateScores(analysis.issues, analysis.categories);
     const metrics = {
       ...analysis.metrics,
+      ai,
       crawl: {
         pages: crawl.pages.length,
         robotsFound: crawl.robots.found,
@@ -59,6 +78,7 @@ export async function runAudit(auditId) {
       overallScore,
       pagesScanned: crawl.pages.length,
       metrics,
+      suggestions,
     });
 
     await auditModel.update(auditId, {

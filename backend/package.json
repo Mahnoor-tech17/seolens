@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.js",
-    "worker": "tsx watch src/workers/auditWorker.js"
+    "worker": "tsx watch src/workers/auditWorker.js",
+    "start": "tsx src/server.js",
+    "start:worker": "tsx src/workers/auditWorker.js"
   },
   "keywords": [],
   "author": "",
@@ -35,6 +37,6 @@
     "text-readability": "^1.1.1"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }

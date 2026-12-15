@@ -44,6 +44,13 @@ function IssueRow({ issue, open, onToggle }) {
             <div className="space-y-5 px-1 pb-6 pt-1 sm:px-3">
               {issue.description && <p className="max-w-3xl text-muted">{issue.description}</p>}
 
+              {issue.aiExplanation && (
+                <div>
+                  <p className="text-sm font-medium">Explained simply</p>
+                  <p className="mt-1 max-w-3xl">{issue.aiExplanation}</p>
+                </div>
+              )}
+
               {issue.evidence && (
                 <div>
                   <p className="text-sm font-medium">Evidence from your pages</p>

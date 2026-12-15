@@ -96,6 +96,8 @@ export default function Report() {
   const counts = query.data.severityCounts || {};
   const perf = metrics.performance;
   const skipped = Object.entries(metrics.skipped || {});
+  const suggestions = audit.suggestions?.title && audit.suggestions?.metaDescription ? audit.suggestions : null;
+  const aiFailed = metrics.ai?.status === 'failed';
 
   return (
     <section className="wrap py-12 sm:py-16">
@@ -151,6 +153,15 @@ export default function Report() {
         </Reveal>
       )}
 
+      {aiFailed && (
+        <Reveal className="mt-6 border border-line bg-surface px-5 py-4 text-sm">
+          <p className="font-medium">Plain-language explanations are not available for this audit</p>
+          <p className="mt-1 text-muted">
+            The AI step did not finish. All scores and findings below are unaffected.
+          </p>
+        </Reveal>
+      )}
+
       <Reveal className="mt-6 grid grid-cols-2 divide-x divide-y divide-line border border-line sm:grid-cols-4 sm:divide-y-0">
         {SEVERITIES.map((s) => (
           <div key={s} className="p-5">
@@ -185,6 +196,28 @@ export default function Report() {
             <Metric label="Page weight" value={formatBytes(perf.totalBytes)} />
           </dl>
           {perf.note && <p className="pb-4 text-xs text-muted">{perf.note}.</p>}
+        </Reveal>
+      )}
+
+      {suggestions && (
+        <Reveal className="mt-6 border border-line p-6">
+          <h2 className="text-xl font-semibold">Suggested homepage title and description</h2>
+          <dl className="mt-4 space-y-4">
+            <div>
+              <dt className="text-sm text-muted">Title ({suggestions.title.length} characters)</dt>
+              <dd className="mt-1 font-medium">{suggestions.title}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">
+                Meta description ({suggestions.metaDescription.length} characters)
+              </dt>
+              <dd className="mt-1 max-w-3xl">{suggestions.metaDescription}</dd>
+            </div>
+          </dl>
+          {suggestions.reason && <p className="mt-4 text-sm text-muted">{suggestions.reason}</p>}
+          <p className="mt-2 text-xs text-muted">
+            Written by AI from your homepage content. Review before publishing.
+          </p>
         </Reveal>
       )}
 

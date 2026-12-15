@@ -9,6 +9,9 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+// Railway ya Render proxy ke peeche asal user ka IP rate limit ke liye chahiye
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(
   cors({

@@ -62,6 +62,7 @@ model Audit {
   overallScore   Int?
   categoryScores Json?
   metrics        Json?
+  suggestions    Json?
   pagesScanned   Int         @default(0)
   startedAt      DateTime    @default(now())
   finishedAt     DateTime?
@@ -80,6 +81,7 @@ model Issue {
   evidence       String?
   affectedUrls   Json?
   recommendation String?
+  aiExplanation  String?
   audit          Audit    @relation(fields: [auditId], references: [id], onDelete: Cascade)
 }
 
