@@ -8,8 +8,10 @@ import ScoreGauge from '../../components/user/ScoreGauge.jsx';
 import ScoreBar from '../../components/user/ScoreBar.jsx';
 import SeverityBadge from '../../components/user/SeverityBadge.jsx';
 import IssueTable from '../../components/user/IssueTable.jsx';
+import ChatBox from '../../components/user/ChatBox.jsx';
 import { CategoryRadar, IssuesByCategory } from '../../components/user/Charts.jsx';
-import { auditsApi, getErrorMessage } from '../../services/api.js';
+import { auditsApi, getErrorMessage, reportsApi } from '../../services/api.js';
+import { downloadBlob } from '../../lib/download.js';
 import {
   CATEGORY_LABELS,
   SEVERITIES,
@@ -55,6 +57,14 @@ export default function Report() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['audits'] });
       navigate(`/app/audits/${data.audit.id}`);
+    },
+  });
+
+  const exportPdf = useMutation({
+    mutationFn: () => reportsApi.pdf(id),
+    onSuccess: (blob) => {
+      const date = new Date().toISOString().slice(0, 10);
+      downloadBlob(blob, `seolens-${hostOf(audit?.website?.url) || 'report'}-${date}.pdf`);
     },
   });
 
@@ -115,12 +125,21 @@ export default function Report() {
             {audit.pagesScanned === 1 ? '' : 's'} read
           </Reveal>
         </div>
-        <Reveal delay={0.1}>
+        <Reveal delay={0.1} className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => exportPdf.mutate()} disabled={exportPdf.isPending}>
+            {exportPdf.isPending ? <Spinner className="h-4 w-4" /> : 'Export PDF'}
+          </Button>
           <Button variant="secondary" onClick={() => again.mutate()} disabled={again.isPending}>
             {again.isPending ? <Spinner className="h-4 w-4" /> : 'Audit again'}
           </Button>
         </Reveal>
       </div>
+
+      {exportPdf.isError && (
+        <p className="mt-6 border border-line bg-surface px-3 py-2.5 text-sm" role="alert">
+          {getErrorMessage(exportPdf.error)}
+        </p>
+      )}
 
       <div className="mt-10 grid gap-6 lg:grid-cols-12">
         <Reveal className="flex flex-col items-center border border-line p-8 lg:col-span-4">
@@ -225,6 +244,13 @@ export default function Report() {
         <h2 className="text-2xl font-semibold">Issues</h2>
         <div className="mt-6">
           <IssueTable issues={issues} />
+        </div>
+      </div>
+
+      <div className="mt-14">
+        <h2 className="text-2xl font-semibold">Ask about this report</h2>
+        <div className="mt-6">
+          <ChatBox auditId={audit.id} />
         </div>
       </div>
     </section>

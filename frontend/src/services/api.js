@@ -52,3 +52,36 @@ export const auditsApi = {
   create: (body) => unwrap(api.post('/audits', body)),
   compare: (a, b) => unwrap(api.get('/audits/compare', { params: { a, b } })),
 };
+
+// Report chat. Backend contract: POST /audits/:id/chat { message, history } -> { reply }
+export const chatApi = {
+  send: (auditId, body) => unwrap(api.post(`/audits/${auditId}/chat`, body, { timeout: 90000 })),
+};
+
+export const reportsApi = {
+  // PDF blob wapis karta hai. Error JSON ho to usay parh kar saaf message dikhata hai.
+  async pdf(auditId) {
+    try {
+      const res = await api.get(`/reports/${auditId}/pdf`, { responseType: 'blob', timeout: 90000 });
+      return res.data;
+    } catch (err) {
+      if (err.response?.data instanceof Blob) {
+        try {
+          err.response.data = JSON.parse(await err.response.data.text());
+        } catch {
+          // JSON nahi tha, default message istemal hoga
+        }
+      }
+      throw err;
+    }
+  },
+};
+
+export const adminApi = {
+  stats: () => unwrap(api.get('/admin/stats')),
+  users: (params) => unwrap(api.get('/admin/users', { params })),
+  setBlocked: (id, isBlocked) => unwrap(api.patch(`/admin/users/${id}`, { isBlocked })),
+  removeUser: (id) => unwrap(api.delete(`/admin/users/${id}`)),
+  jobs: (params) => unwrap(api.get('/admin/jobs', { params })),
+  activity: () => unwrap(api.get('/admin/activity')),
+};

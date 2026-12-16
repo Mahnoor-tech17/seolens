@@ -12,6 +12,11 @@ import Report from './pages/user/Report.jsx';
 import History from './pages/user/History.jsx';
 import Compare from './pages/user/Compare.jsx';
 import Profile from './pages/user/Profile.jsx';
+import Websites from './pages/user/Websites.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdminUsers from './pages/admin/Users.jsx';
+import AdminJobs from './pages/admin/Jobs.jsx';
+import AdminActivity from './pages/admin/Activity.jsx';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -34,9 +39,16 @@ export default function App() {
             <Route path="/app" element={<Dashboard />} />
             <Route path="/app/new" element={<NewAudit />} />
             <Route path="/app/audits/:id" element={<Report />} />
+            <Route path="/app/websites" element={<Websites />} />
             <Route path="/app/history" element={<History />} />
             <Route path="/app/compare" element={<Compare />} />
             <Route path="/app/profile" element={<Profile />} />
+          </Route>
+          <Route element={<ProtectedRoute role="admin" />}>
+            <Route path="/app/admin" element={<AdminDashboard />} />
+            <Route path="/app/admin/users" element={<AdminUsers />} />
+            <Route path="/app/admin/jobs" element={<AdminJobs />} />
+            <Route path="/app/admin/activity" element={<AdminActivity />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

@@ -58,3 +58,13 @@ export function formatBytes(bytes) {
   const mb = bytes / 1048576;
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
+
+export function formatDateTime(value) {
+  if (!value) return '-';
+  return new Date(value).toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

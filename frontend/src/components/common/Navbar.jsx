@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 const userLinks = [
   { to: '/app', label: 'Overview', end: true },
   { to: '/app/new', label: 'New audit' },
+  { to: '/app/websites', label: 'Websites' },
   { to: '/app/history', label: 'History' },
   { to: '/app/compare', label: 'Compare' },
 ];
