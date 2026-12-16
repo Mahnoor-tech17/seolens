@@ -1,10 +1,13 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
 import { requireAuth } from '../middleware/auth.js';
-import { authLimiter, auditLimiter } from '../middleware/rateLimit.js';
+import { authLimiter, auditLimiter, chatLimiter } from '../middleware/rateLimit.js';
 import * as auth from '../controllers/user/auth.controller.js';
 import * as website from '../controllers/user/website.controller.js';
 import * as audit from '../controllers/user/audit.controller.js';
+import * as report from '../controllers/user/report.controller.js';
+import Joi from 'joi';
+import * as chat from '../controllers/user/chat.controller.js';
 
 const router = Router();
 
@@ -39,4 +42,23 @@ router.get('/audits/compare', requireAuth, validate(audit.schemas.compare, 'quer
 router.get('/audits/:id/status', requireAuth, validate(audit.schemas.idParam, 'params'), audit.status);
 router.get('/audits/:id', requireAuth, validate(audit.schemas.idParam, 'params'), audit.getOne);
 
+// Report chat
+router.post(
+  '/audits/:id/chat',
+  requireAuth,
+  chatLimiter,
+  validate(audit.schemas.idParam, 'params'),
+  validate(chat.schemas.chat),
+  chat.chat
+);
+
+// PDF report
+router.get(
+  '/reports/:auditId/pdf',
+  requireAuth,
+  validate(Joi.object({ auditId: Joi.number().integer().positive().required() }), 'params'),
+  report.pdf
+);
+
 export default router;
+

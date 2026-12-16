@@ -13,7 +13,7 @@ export async function runAudit(auditId) {
   if (!audit || audit.status !== 'QUEUED') return;
 
   try {
-    await auditModel.update(auditId, { status: 'CRAWLING', progress: 5 });
+    await auditModel.update(auditId, { status: 'CRAWLING', progress: 5, startedAt: new Date() });
 
     let chain = Promise.resolve();
     const crawl = await crawlSite(audit.website.url, {
