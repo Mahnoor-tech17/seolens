@@ -32,7 +32,7 @@ export async function chat(req, res, next) {
     try {
       reply = await askReport({ audit, ...req.body });
     } catch (err) {
-      console.error('Chat AI error:', err.response?.status || '', err.message);
+      console.error('Chat AI error:', err.response?.status || '', err.message, JSON.stringify(err.response?.data), JSON.stringify(err.response?.data), JSON.stringify(err.response?.data));
       return res.status(502).json({ message: 'The AI service did not respond. Please try again.' });
     }
     res.json({ reply });
@@ -40,3 +40,6 @@ export async function chat(req, res, next) {
     next(err);
   }
 }
+
+
+
