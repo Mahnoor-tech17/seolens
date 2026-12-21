@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Reveal from '../../components/common/Reveal.jsx';
@@ -8,7 +9,7 @@ import ScoreGauge from '../../components/user/ScoreGauge.jsx';
 import ScoreBar from '../../components/user/ScoreBar.jsx';
 import SeverityBadge from '../../components/user/SeverityBadge.jsx';
 import IssueTable from '../../components/user/IssueTable.jsx';
-import ChatBox from '../../components/user/ChatBox.jsx';
+import ChatWidget from '../../components/user/ChatWidget.jsx';
 import { CategoryRadar, IssuesByCategory } from '../../components/user/Charts.jsx';
 import { auditsApi, getErrorMessage, reportsApi } from '../../services/api.js';
 import { downloadBlob } from '../../lib/download.js';
@@ -40,6 +41,8 @@ export default function Report() {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [externalAsk, setExternalAsk] = useState(null);
 
   const query = useQuery({
     queryKey: ['audit', id],
@@ -67,6 +70,12 @@ export default function Report() {
       downloadBlob(blob, `seolens-${hostOf(audit?.website?.url) || 'report'}-${date}.pdf`);
     },
   });
+
+  function askAboutIssue(issue) {
+    const text = `Explain this issue in simple words and tell me how to fix it: ${issue.title} (${issue.category.toLowerCase()})`;
+    setExternalAsk({ id: `${issue.id}-${Date.now()}`, text: text.slice(0, 500) });
+    setChatOpen(true);
+  }
 
   if (query.isLoading) return <PageLoader />;
   if (query.isError) {
@@ -243,16 +252,16 @@ export default function Report() {
       <div className="mt-14">
         <h2 className="text-2xl font-semibold">Issues</h2>
         <div className="mt-6">
-          <IssueTable issues={issues} />
+          <IssueTable issues={issues} onAskAI={askAboutIssue} />
         </div>
       </div>
 
-      <div className="mt-14">
-        <h2 className="text-2xl font-semibold">Ask about this report</h2>
-        <div className="mt-6">
-          <ChatBox auditId={audit.id} />
-        </div>
-      </div>
+      <ChatWidget
+        auditId={audit.id}
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        externalAsk={externalAsk}
+      />
     </section>
   );
 }

@@ -13,7 +13,7 @@ const STARTERS = [
   'Which issues are quick to fix?',
 ];
 
-export default function ChatBox({ auditId }) {
+export default function ChatBox({ auditId, externalAsk = null, bodyClass = 'max-h-[28rem] min-h-40', className = '' }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(false);
@@ -24,6 +24,15 @@ export default function ChatBox({ auditId }) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'nearest' });
   }, [messages, pending, error]);
+
+  // Kisi issue ke "Ask AI" icon se aane wala sawal khud bhej do
+  const lastExternalId = useRef(null);
+  useEffect(() => {
+    if (!externalAsk || externalAsk.id === lastExternalId.current) return;
+    lastExternalId.current = externalAsk.id;
+    ask(externalAsk.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalAsk]);
 
   async function ask(text, { retry = false } = {}) {
     const message = text.trim();
@@ -59,9 +68,9 @@ export default function ChatBox({ auditId }) {
   }
 
   return (
-    <div className="border border-line">
+    <div className={`border border-line ${className}`}>
       <div
-        className="max-h-[28rem] min-h-40 space-y-5 overflow-y-auto px-5 py-5"
+        className={`${bodyClass} space-y-5 overflow-y-auto px-5 py-5`}
         role="log"
         aria-live="polite"
         aria-label="Conversation about this report"

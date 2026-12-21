@@ -1,35 +1,48 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, Search } from 'lucide-react';
+import { Bot, ChevronDown, Search } from 'lucide-react';
 import SeverityBadge from './SeverityBadge.jsx';
 import { EmptyState } from '../common/States.jsx';
 import { CATEGORY_LABELS, SEVERITIES, SEVERITY_LABELS } from '../../lib/format.js';
 
 const MAX_LINKS = 10;
 
-function IssueRow({ issue, open, onToggle }) {
+function IssueRow({ issue, open, onToggle, onAskAI }) {
   const urls = Array.isArray(issue.affectedUrls) ? issue.affectedUrls : [];
   return (
     <li>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-start gap-4 px-1 py-4 text-left transition-colors hover:bg-surface sm:px-3"
-      >
-        <SeverityBadge severity={issue.severity} className="mt-0.5 shrink-0" />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{issue.title}</span>
-          <span className="block text-sm text-muted">
-            {CATEGORY_LABELS[issue.category] || issue.category}
-            {urls.length > 0 && `, ${urls.length} page${urls.length === 1 ? '' : 's'}`}
+      <div className="flex items-start">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          className="flex min-w-0 flex-1 items-start gap-4 px-1 py-4 text-left transition-colors hover:bg-surface sm:px-3"
+        >
+          <SeverityBadge severity={issue.severity} className="mt-0.5 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">{issue.title}</span>
+            <span className="block text-sm text-muted">
+              {CATEGORY_LABELS[issue.category] || issue.category}
+              {urls.length > 0 && `, ${urls.length} page${urls.length === 1 ? '' : 's'}`}
+            </span>
           </span>
-        </span>
-        <ChevronDown
-          className={`mt-1 h-4 w-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
-          aria-hidden="true"
-        />
-      </button>
+          <ChevronDown
+            className={`mt-1 h-4 w-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+        {onAskAI && (
+          <button
+            type="button"
+            onClick={() => onAskAI(issue)}
+            aria-label={`Ask AI about: ${issue.title}`}
+            title="Ask AI about this issue"
+            className="my-3 ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-fg hover:bg-fg hover:text-bg"
+          >
+            <Bot className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       <AnimatePresence initial={false}>
         {open && (
@@ -97,7 +110,7 @@ function IssueRow({ issue, open, onToggle }) {
   );
 }
 
-export default function IssueTable({ issues }) {
+export default function IssueTable({ issues, onAskAI }) {
   const [query, setQuery] = useState('');
   const [severity, setSeverity] = useState('ALL');
   const [category, setCategory] = useState('ALL');
@@ -193,6 +206,7 @@ export default function IssueTable({ issues }) {
               issue={issue}
               open={openId === issue.id}
               onToggle={() => setOpenId(openId === issue.id ? null : issue.id)}
+              onAskAI={onAskAI}
             />
           ))}
         </ul>
